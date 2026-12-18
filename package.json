@@ -1,0 +1,11 @@
+{
+  "name": "first-light",
+  "version": "1.0.0",
+  "private": true,
+  "description": "First Light, the first world of the Dreamspace: a 3D run against the Grey, in the browser.",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8650",
+    "test": "node --test tests/*.test.js"
+  }
+}

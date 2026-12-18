@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>First Light · a Dreamspace world</title>
+<meta name="description" content="First Light, the first world of the Dreamspace. Run the floating highways, collect colour, and keep the Grey from draining the world.">
+<meta name="theme-color" content="#050e14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Sora:wght@400;600&display=swap">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+} }
+</script>
+<style>
+:root { --ink:#050e14; --paper:#f3efe6; --soft:#bfd2cc; --mint:#8fd3c8; --coral:#ff6b57; --violet:#b9a3ff; --gold:#f2c46d; }
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; overflow:hidden; background:var(--ink); color:var(--paper); font:16px/1.45 Sora, system-ui, sans-serif; -webkit-user-select:none; user-select:none; }
+#cv { position:fixed; inset:0; width:100vw; height:100vh; display:block; touch-action:none; }
+button { font:inherit; color:inherit; cursor:pointer; }
+button:focus-visible { outline:2px solid var(--mint); outline-offset:3px; }
+.glass { background:rgba(5,14,20,.62); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid rgba(143,211,200,.22); border-radius:14px; }
+
+#hud { position:fixed; inset:0; pointer-events:none; opacity:0; transition:opacity .3s; padding:max(14px, env(safe-area-inset-top)) 16px 0; }
+#hud.on { opacity:1; }
+#hud .row { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+#score { font:800 30px/1 Unbounded, sans-serif; letter-spacing:.01em; text-shadow:0 2px 12px rgba(0,0,0,.5); }
+#dist { color:var(--soft); font-size:14px; margin-top:4px; white-space:nowrap; }
+#meter { flex:0 1 340px; padding:9px 12px 10px; text-align:center; }
+#meter .lbl { font-size:12px; color:var(--soft); letter-spacing:.12em; text-transform:uppercase; margin-bottom:6px; }
+#meter .bar { height:10px; border-radius:6px; background:rgba(255,255,255,.12); overflow:hidden; }
+#fill { display:block; height:100%; width:100%; border-radius:6px; transition:width .15s linear; }
+#meter.low .lbl { color:var(--coral); }
+#meter.low .bar { animation:pulse .8s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow:0 0 0 3px rgba(255,107,87,.45); } }
+#combo { font:800 18px Unbounded, sans-serif; color:var(--gold); min-height:24px; margin-top:6px; }
+.btns { display:flex; gap:8px; pointer-events:auto; }
+.btns button { background:rgba(5,14,20,.62); border:1px solid rgba(143,211,200,.25); border-radius:999px; padding:8px 14px; min-height:40px; font-size:14px; white-space:nowrap; }
+
+#toast { position:fixed; left:50%; top:28%; transform:translate(-50%,10px); opacity:0; transition:.35s; font:800 clamp(20px,4vw,34px) Unbounded, sans-serif; text-align:center; text-shadow:0 4px 30px rgba(0,0,0,.6); pointer-events:none; white-space:nowrap; }
+#toast.on { opacity:1; transform:translate(-50%,0); }
+#flash { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; }
+#flash.go { animation:flash .7s ease-out; }
+@keyframes flash { 0% { opacity:.85; } 100% { opacity:0; } }
+
+.ov { position:fixed; inset:0; display:grid; place-items:center; padding:20px; background:radial-gradient(ellipse at center, rgba(5,14,20,.25), rgba(5,14,20,.75)); }
+.card { width:min(520px, 100%); padding:30px 28px 26px; text-align:center; }
+.eyebrow { margin:0 0 10px; color:var(--mint); font-size:13px; letter-spacing:.14em; text-transform:uppercase; }
+h1 { margin:0 0 10px; font:800 clamp(38px,8vw,58px)/1 Unbounded, sans-serif; letter-spacing:-.01em;
+  background:linear-gradient(90deg, var(--coral), var(--gold) 35%, var(--mint) 65%, var(--violet)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+h2 { margin:0 0 6px; font:800 28px Unbounded, sans-serif; }
+.lead { color:var(--soft); margin:0 auto 18px; max-width:42ch; }
+.keys { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; text-align:left; margin:0 auto 20px; width:max-content; max-width:100%; font-size:14px; color:var(--soft); }
+.keys b { color:var(--paper); font-weight:600; }
+.touch .keys .desk, body:not(.touch) .keys .mob { display:none; }
+.go { background:var(--coral); color:var(--ink); border:0; border-radius:999px; padding:14px 30px; min-height:48px; font-weight:600; font-size:17px; }
+.small { color:var(--soft); font-size:13px; margin-top:14px; min-height:18px; }
+.stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:16px 0 22px; }
+.stats div { background:rgba(255,255,255,.05); border-radius:10px; padding:10px 6px; }
+.stats b { display:block; font:800 20px Unbounded, sans-serif; }
+.stats span { font-size:12px; color:var(--soft); }
+#oScore { font:800 46px/1 Unbounded, sans-serif; margin:6px 0 4px; }
+#oBest { color:var(--gold); font-weight:600; }
+#loading { position:fixed; inset:0; display:grid; place-items:center; background:var(--ink); color:var(--soft); }
+[hidden] { display:none !important; }
+@media (max-width:560px) { #hud .row { gap:8px; } #meter { flex:1 1 auto; padding:7px 10px 8px; } #meter .lbl { font-size:11px; margin-bottom:4px; } #combo { min-height:0; font-size:15px; } #score { font-size:22px; } .btns { flex-direction:column; gap:6px; } .btns button { padding:6px 10px; min-height:36px; font-size:13px; } }
+@media (prefers-reduced-motion:reduce) { #flash.go { animation:none; } }
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="First Light, a 3D running game"></canvas>
+
+<div id="hud" aria-live="off">
+  <div class="row">
+    <div><div id="score">0</div><div id="dist">0 m</div></div>
+    <div id="meter" class="glass"><div class="lbl">Colour</div><div class="bar"><i id="fill"></i></div><div id="combo"></div></div>
+    <div class="btns"><button type="button" id="muteBtn">Sound on</button><button type="button" id="pauseBtn">Pause</button></div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="flash"></div>
+
+<div id="menu" class="ov">
+  <div class="card glass">
+    <p class="eyebrow">The first world of the Dreamspace</p>
+    <h1>First Light</h1>
+    <p class="lead">The Grey drains colour from everything it touches. Run the floating highways, gather colour, and slip through the rifts into new universes.</p>
+    <div class="keys">
+      <b class="desk">← → or A D</b><span class="desk">Change lane</span>
+      <b class="desk">↑ W or Space</b><span class="desk">Jump</span>
+      <b class="desk">↓ or S</b><span class="desk">Slide (or drop from a jump)</span>
+      <b class="desk">P · M</b><span class="desk">Pause · sound</span>
+      <b class="mob">Swipe left or right</b><span class="mob">Change lane</span>
+      <b class="mob">Swipe up or tap</b><span class="mob">Jump</span>
+      <b class="mob">Swipe down</b><span class="mob">Slide</span>
+    </div>
+    <button type="button" class="go" id="startBtn">Run</button>
+    <div class="small" id="bestMenu"></div>
+  </div>
+</div>
+
+<div id="paused" class="ov" hidden>
+  <div class="card glass"><h2>Paused</h2><p class="lead">The Grey waits for no one. Well, this once.</p><button type="button" class="go" id="resumeBtn">Keep running</button></div>
+</div>
+
+<div id="over" class="ov" hidden>
+  <div class="card glass">
+    <p class="eyebrow">The Grey caught up</p>
+    <div id="oScore">0</div>
+    <div id="oBest"></div>
+    <div class="stats"><div><b id="oDist">0 m</b><span>run</span></div><div><b id="oShards">0</b><span>colour gathered</span></div><div><b id="oRifts">0</b><span>rifts crossed</span></div></div>
+    <button type="button" class="go" id="againBtn">Run again</button>
+  </div>
+</div>
+
+<div id="loading">Opening the rift…</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

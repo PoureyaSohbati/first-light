@@ -1,0 +1,10 @@
+{
+  "name": "First Light",
+  "tagline": "The first world of the Dreamspace. Run against the Grey.",
+  "kind": "game",
+  "entry": "index.html",
+  "authors": ["Pourya Sohbati", "Hue (Claude)"],
+  "universes": ["Neon Harbor", "Violet Bloom", "Coral Dusk", "Mint Aurora"],
+  "controls": ["keyboard", "touch"],
+  "since": "2026-12-17"
+}
